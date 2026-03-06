@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignifyStream - Transform Videos to Sign Language</title>
+  <meta name="description"
+    content="Convert spoken English videos to sign language with AI. Paste a YouTube link or upload your video to view synchronized sign language interpretation." />
+  <meta name="author" content="SignifyStream" />
+  <meta name="keywords"
+    content="sign language, video accessibility, ASL, deaf, hard of hearing, video converter, AI translation" />
+
+  <meta property="og:title" content="SignifyStream - Transform Videos to Sign Language" />
+  <meta property="og:description"
+    content="Convert spoken English videos to sign language with AI. Making online content accessible for everyone." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@SignifyStream" />
+  <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+  <link rel="canonical" href="https://signifystream.com" />
+
+  <link rel="stylesheet" href="http://localhost:5000/static/css/cwasa.css">
+  <script type="text/javascript" src="http://localhost:5000/static/js/allcsa.js"></script>
+</head>
+
+<body>
+  <div id="cwasa-host" style="position: fixed; left: -9999px; top: 0; z-index: 9999; width: 640px; height: 480px;">
+    <div class="CWASAAvatar av0" align="center" style="width: 100%; height: 100%;"></div>
+    <span class="CWASAAvMenu av0 undisplayed"></span>
+    <input type="button" value="Sign" class="bttnPlaySiGMLURL av0 undisplayed" />
+    <input type="button" value="Stop" class="bttnStop av0 undisplayed" />
+    <span class="CWASASpeed av0 undisplayed"></span>
+    <input class="txtSF av0 undisplayed" value="0/0" type="text" />
+    <input class="txtGloss av0 undisplayed" value="[none]" type="text" />
+    <span class="spanInfo av0 undisplayed">Status:<input type="text" class="statusExtra av0 undisplayed" /></span>
+    <input type="text" id="URLText" class="txtSiGMLURL av0 undisplayed" value="" />
+  </div>
+
+  <div id="root"></div>
+  
+  <script>
+    window.playerAvailableToPlay = true;
+    window.cwasaInitialized = false;
+    
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        if (window.CWASA && !window.cwasaInitialized) {
+          try {
+            var cfg = {
+              "jasBase": "http://localhost:5000/static/jas/loc2021/",
+              "avsbsl": ["anna", "marc"],
+              "avSettings": { 
+                "avList": "avsbsl", 
+                "initAv": "marc",
+                "width": 640,
+                "height": 480
+              }
+            };
+            window.CWASA.init(cfg);
+            window.cwasaInitialized = true;
+            console.log("CWASA initialized successfully");
+          } catch(e) {
+            console.error("CWASA init error:", e);
+          }
+        }
+      }, 1000);
+    });
+  </script>
+  
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

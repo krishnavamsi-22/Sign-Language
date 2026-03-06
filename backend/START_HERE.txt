@@ -1,0 +1,12 @@
+## TO START THE BACKEND:
+
+Open a NEW terminal in the backend folder and run:
+
+```bash
+venv\Scripts\activate
+python main.py
+```
+
+OR double-click: `start.bat`
+
+The server MUST run with the virtual environment activated!

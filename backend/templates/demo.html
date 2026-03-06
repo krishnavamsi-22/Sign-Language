@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YouTube to Sign Language</title>
+    <link rel="stylesheet" href="/static/css/cwasa.css" />
+    <script type="text/javascript" src="/static/js/allcsa.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        #avatar-container { width: 640px; height: 480px; margin: 20px auto; border: 2px solid #ccc; }
+        #controls { text-align: center; margin: 20px; }
+        input[type="text"] { width: 500px; padding: 10px; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body onload="initAvatar()">
+    <h1 style="text-align: center;">YouTube Caption to Sign Language</h1>
+    
+    <div id="controls">
+        <input type="text" id="youtube-url" placeholder="Paste YouTube URL here..." />
+        <button onclick="processVideo()">Extract Captions</button>
+        <br/><br/>
+        <textarea id="caption-input" rows="4" style="width: 500px; padding: 10px;" placeholder="Captions will appear here..."></textarea>
+        <br/>
+        <button onclick="generateSigns()" style="background: #28a745; color: white;">Generate Signs</button>
+        <div id="status" style="margin-top: 10px;"></div>
+    </div>
+
+    <div id="avatar-container">
+        <div class="CWASAAvatar av0" align="center" style="width: 100%; height: 100%;"></div>
+        <input type="button" value="Sign" class="bttnPlaySiGMLURL av0 undisplayed" />
+        <input type="button" value="Stop" class="bttnStop av0 undisplayed" />
+        <input type="text" id="URLText" class="txtSiGMLURL av0 undisplayed" value="" />
+    </div>
+
+    <script>
+        var playerAvailableToPlay = true;
+        
+        function initAvatar() {
+            var cfg = {
+                "jasBase": "/static/jas/loc2021/",
+                "avsbsl": ["marc"],
+                "avSettings": { "avList": "avsbsl", "initAv": "marc" }
+            };
+            CWASA.init(cfg);
+            document.getElementById('status').innerHTML = 'Avatar ready!';
+        }
+
+        async function processVideo() {
+            const url = document.getElementById('youtube-url').value;
+            if (!url) {
+                alert('Please enter a YouTube URL');
+                return;
+            }
+
+            document.getElementById('status').innerHTML = 'Extracting captions...';
+
+            try {
+                const response = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+                const captionText = data.text || '';
+                const gloss = data.gloss || [];
+
+                // Fill the input with extracted captions
+                document.getElementById('caption-input').value = captionText;
+                
+                document.getElementById('status').innerHTML = 
+                    `Captions extracted! (${gloss.length} words) - Click "Generate Signs" to play`;
+
+            } catch (error) {
+                document.getElementById('status').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        function generateSigns() {
+            const text = document.getElementById('caption-input').value;
+            if (!text) {
+                alert('No text to process');
+                return;
+            }
+
+            document.getElementById('status').innerHTML = 'Processing text...';
+
+            // Submit to backend
+            fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'text=' + encodeURIComponent(text)
+            })
+            .then(res => res.json())
+            .then(data => {
+                const gloss = Object.values(data);
+                document.getElementById('status').innerHTML = `Playing ${gloss.length} signs...`;
+
+                // Play each sign
+                let index = 0;
+                function playNext() {
+                    if (index >= gloss.length) {
+                        document.getElementById('status').innerHTML = 'Complete!';
+                        return;
+                    }
+
+                    if (playerAvailableToPlay) {
+                        playerAvailableToPlay = false;
+                        
+                        const word = gloss[index];
+                        const sigmlURL = `/static/SignFiles/${word}.sigml`;
+
+                        document.getElementById('status').innerHTML = `Playing: ${word} (${index + 1}/${gloss.length})`;
+
+                        fetch(sigmlURL)
+                            .then(res => res.text())
+                            .then(sigmlText => {
+                                CWASA.playSiGMLText(sigmlText);
+                                setTimeout(() => {
+                                    playerAvailableToPlay = true;
+                                    index++;
+                                    playNext();
+                                }, 2000);
+                            })
+                            .catch(err => {
+                                console.warn('Skipping:', word);
+                                playerAvailableToPlay = true;
+                                index++;
+                                playNext();
+                            });
+                    }
+                }
+
+                playNext();
+            })
+            .catch(error => {
+                document.getElementById('status').innerHTML = 'Error: ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>

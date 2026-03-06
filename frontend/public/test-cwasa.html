@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="/static/css/cwasa.css">
+  <script src="/static/js/allcsa.js"></script>
+</head>
+<body>
+  <h1>CWASA Test</h1>
+  <div id="cwasa-host" style="width: 640px; height: 480px;">
+    <div class="CWASAAvatar av0" style="width: 100%; height: 100%;"></div>
+  </div>
+  
+  <script>
+    console.log("CWASA object:", window.CWASA);
+    
+    if (window.CWASA) {
+      var cfg = {
+        "jasBase": "/static/jas/loc2021/",
+        "avsbsl": ["anna", "marc"],
+        "avSettings": { 
+          "avList": "avsbsl", 
+          "initAv": "marc",
+          "width": 640,
+          "height": 480
+        }
+      };
+      
+      try {
+        window.CWASA.init(cfg);
+        console.log("CWASA initialized!");
+        console.log("Avatar GUI:", window.CWASA.avatarGUI);
+      } catch(e) {
+        console.error("Init error:", e);
+      }
+    } else {
+      console.error("CWASA not loaded!");
+    }
+  </script>
+</body>
+</html>
